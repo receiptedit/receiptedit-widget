@@ -1,0 +1,82 @@
+{
+  "name": "receiptedit-widget",
+  "version": "1.0.0",
+  "description": "Drop-in \"Make a receipt\" button and embeddable receipt maker and invoice generator for any website, plus receipt totals math and free US sales tax by ZIP code. No API key, no dependencies.",
+  "keywords": [
+    "receipt",
+    "receipt-maker",
+    "receipt-generator",
+    "invoice",
+    "invoice-generator",
+    "sales-tax",
+    "zip-code",
+    "embed",
+    "widget",
+    "browser"
+  ],
+  "homepage": "https://receiptedit.com/receipt-maker",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/receiptedit/receiptedit-widget.git"
+  },
+  "bugs": {
+    "url": "https://github.com/receiptedit/receiptedit-widget/issues",
+    "email": "hello@receiptedit.com"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "ReceiptEdit",
+    "email": "hello@receiptedit.com",
+    "url": "https://receiptedit.com"
+  },
+  "main": "./dist/receiptedit-widget.js",
+  "module": "./dist/receiptedit-widget.mjs",
+  "browser": "./dist/receiptedit-widget.min.js",
+  "unpkg": "./dist/receiptedit-widget.min.js",
+  "jsdelivr": "./dist/receiptedit-widget.min.js",
+  "types": "./dist/receiptedit-widget.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/receiptedit-widget.d.mts",
+        "default": "./dist/receiptedit-widget.mjs"
+      },
+      "require": {
+        "types": "./dist/receiptedit-widget.d.ts",
+        "default": "./dist/receiptedit-widget.js"
+      },
+      "default": "./dist/receiptedit-widget.mjs"
+    },
+    "./umd": "./dist/receiptedit-widget.min.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.mjs",
+    "dist/*.d.ts",
+    "dist/*.d.mts",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "./dist/receiptedit-widget.js",
+    "./dist/receiptedit-widget.min.js"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.global.json",
+    "test:unit": "node --test \"test/unit/*.test.mjs\"",
+    "test:browser": "WEBTOOLS_CHROME=0 node --test \"test/browser/*.test.mjs\"",
+    "test:live": "RECEIPTEDIT_LIVE=1 WEBTOOLS_CHROME=0 node --network-family-autoselection-attempt-timeout=3000 --test \"test/live/*.test.mjs\"",
+    "test": "npm run build && npm run typecheck && WEBTOOLS_CHROME=0 node --test \"test/unit/*.test.mjs\" \"test/browser/*.test.mjs\"",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "typescript": "^5.9.2"
+  }
+}

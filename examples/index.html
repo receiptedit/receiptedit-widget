@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>receiptedit-widget examples</title>
+  <style>
+    :root { color-scheme: light; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --blue: #2563eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #f8fafc; }
+    main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 28px; margin: 0 0 4px; }
+    h2 { font-size: 20px; margin: 0 0 8px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    a { color: var(--blue); }
+    section { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-top: 20px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    input { font: inherit; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; }
+    input.short { width: 110px; }
+    button.plain { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
+    #tax-status { min-height: 1.5em; }
+    .small { font-size: 13px; }
+    #log { font: 13px/1.5 ui-monospace, Menlo, monospace; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>receiptedit-widget examples</h1>
+  <p>A drop-in receipt maker and invoice generator from <a href="https://receiptedit.com">ReceiptEdit</a>, receipt totals math and free US sales tax by ZIP code. No API key needed.</p>
+
+  <section id="buttons">
+    <h2>1. "Make a receipt" buttons</h2>
+    <p>Add the script once, then mark any element with <code>data-receiptedit="button"</code>. Clicking opens the receipt maker in a modal, prefilled with your settings.</p>
+    <div class="row">
+      <div id="receipt-button" data-receiptedit="button" data-currency="USD" data-tax-rate="8.875" data-paper="80mm"
+           data-business-name="Corner Cafe" data-business-address="12 Main St&#10;Springfield, IL 62701" data-business-phone="(555) 010-0100"></div>
+      <div id="invoice-button" data-receiptedit="button" data-tool="invoice" data-paper="letter" data-currency="USD"></div>
+      <div id="tab-button" data-receiptedit="button" data-mode="tab" data-label="Open the receipt maker in a new tab" data-accent="#0f766e"></div>
+    </div>
+<pre>&lt;script src="https://cdn.jsdelivr.net/npm/receiptedit-widget@1/dist/receiptedit-widget.min.js"&gt;&lt;/script&gt;
+&lt;div data-receiptedit="button" data-currency="USD" data-tax-rate="8.875"
+     data-business-name="Corner Cafe"&gt;&lt;/div&gt;</pre>
+  </section>
+
+  <section id="calculator">
+    <h2>2. Receipt totals with ZIP code sales tax</h2>
+    <p><code>ReceiptEdit.salesTax(zip)</code> looks up the combined rate; <code>ReceiptEdit.totals(items, options)</code> does the math in the browser.</p>
+    <table>
+      <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead>
+      <tbody id="items">
+        <tr><td><input aria-label="Item 1" value="Latte"></td><td class="num"><input class="short" aria-label="Quantity 1" value="2"></td><td class="num"><input class="short" aria-label="Price 1" value="4.75"></td><td class="num"></td></tr>
+        <tr><td><input aria-label="Item 2" value="Blueberry muffin"></td><td class="num"><input class="short" aria-label="Quantity 2" value="1"></td><td class="num"><input class="short" aria-label="Price 2" value="3.25"></td><td class="num"></td></tr>
+        <tr><td><input aria-label="Item 3" value="Bag of beans"></td><td class="num"><input class="short" aria-label="Quantity 3" value="1"></td><td class="num"><input class="short" aria-label="Price 3" value="16.00"></td><td class="num"></td></tr>
+      </tbody>
+    </table>
+    <div class="row">
+      <label for="zip">ZIP code</label>
+      <input id="zip" class="short" inputmode="numeric" autocomplete="postal-code" value="98101">
+      <button id="lookup" type="button" class="plain">Look up sales tax</button>
+      <span id="tax-status" role="status"></span>
+    </div>
+    <table>
+      <tbody>
+        <tr><td>Subtotal</td><td class="num" id="subtotal"></td></tr>
+        <tr><td>Sales tax <span id="rate"></span></td><td class="num" id="tax"></td></tr>
+        <tr><th>Total</th><th class="num" id="total"></th></tr>
+      </tbody>
+    </table>
+    <p class="small" id="attribution"></p>
+    <button id="open-with-tax" type="button" class="plain">Make this receipt in ReceiptEdit</button>
+  </section>
+
+  <section id="inline">
+    <h2>3. The receipt maker inline on your page</h2>
+    <p>Use <code>data-receiptedit="embed"</code>. The frame grows with the tool, so there is no inner scroll bar.</p>
+    <div id="inline-embed" data-receiptedit="embed" data-currency="USD" data-min-height="640"></div>
+  </section>
+
+  <section id="events">
+    <h2>4. Events</h2>
+    <p>After a visitor downloads a receipt, the page gets a <code>receiptedit:download</code> event.</p>
+    <div id="log" aria-live="polite">No downloads yet.</div>
+  </section>
+</main>
+
+<script src="../dist/receiptedit-widget.min.js"></script>
+<script>
+  (function () {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#items tr'));
+    var taxRate = 0;
+    var currency = 'USD';
+    var money = function (amount) { return ReceiptEdit.formatMoney(amount, { currency: currency, locale: 'en-US' }); };
+
+    function readItems() {
+      return rows.map(function (row) {
+        var inputs = row.querySelectorAll('input');
+        return { description: inputs[0].value, quantity: inputs[1].value.trim() || 0, price: inputs[2].value.trim() || 0 };
+      });
+    }
+
+    function render() {
+      try {
+        var result = ReceiptEdit.totals(readItems(), { taxRate: taxRate, currency: currency });
+        rows.forEach(function (row, index) { row.cells[3].textContent = money(result.lines[index].amount); });
+        document.getElementById('subtotal').textContent = money(result.subtotal);
+        document.getElementById('tax').textContent = money(result.tax);
+        document.getElementById('total').textContent = money(result.total);
+        document.getElementById('rate').textContent = '(' + taxRate + '%)';
+      } catch (error) {
+        document.getElementById('total').textContent = error.message;
+      }
+    }
+
+    document.getElementById('items').addEventListener('input', render);
+
+    document.getElementById('lookup').addEventListener('click', function () {
+      var status = document.getElementById('tax-status');
+      status.textContent = 'Looking up...';
+      ReceiptEdit.salesTax(document.getElementById('zip').value).then(function (tax) {
+        taxRate = tax.rate;
+        status.textContent = tax.state + ' ' + tax.zip + ': ' + tax.rate + '%';
+        document.getElementById('attribution').textContent = tax.attribution;
+        render();
+      }, function (error) {
+        status.textContent = error.message;
+      });
+    });
+
+    document.getElementById('open-with-tax').addEventListener('click', function () {
+      ReceiptEdit.open({ currency: currency, taxRate: taxRate, business: { name: 'Corner Cafe' } });
+    });
+
+    document.addEventListener('receiptedit:download', function (event) {
+      document.getElementById('log').textContent = 'Downloaded a ' + event.detail.tool + ' as ' + event.detail.format.toUpperCase() + '.';
+    });
+
+    render();
+  })();
+</script>
+</body>
+</html>

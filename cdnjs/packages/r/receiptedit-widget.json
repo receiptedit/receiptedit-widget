@@ -1,0 +1,45 @@
+{
+  "name": "receiptedit-widget",
+  "filename": "receiptedit-widget.min.js",
+  "description": "Drop-in \"Make a receipt\" button and embeddable receipt maker and invoice generator, plus receipt totals math and free US sales tax by ZIP code. No API key, no dependencies.",
+  "homepage": "https://receiptedit.com",
+  "keywords": [
+    "receipt",
+    "receipt-maker",
+    "receipt-generator",
+    "invoice",
+    "invoice-generator",
+    "sales-tax",
+    "embed",
+    "widget"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/receiptedit/receiptedit-widget.git"
+  },
+  "authors": [
+    {
+      "name": "ReceiptEdit",
+      "email": "hello@receiptedit.com",
+      "url": "https://receiptedit.com"
+    }
+  ],
+  "autoupdate": {
+    "source": "npm",
+    "target": "receiptedit-widget",
+    "fileMap": [
+      {
+        "basePath": "dist",
+        "files": [
+          "*.js",
+          "*.mjs",
+          "*.d.ts"
+        ]
+      }
+    ]
+  },
+  "optimization": {
+    "js": false
+  }
+}
